@@ -46,6 +46,16 @@ body {
   font-weight: 800;
 }
 
+.sidepanel-brand-icon {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 2px;
+  object-fit: contain;
+  object-position: center;
+}
+
 .problem-count {
   padding: 5px 7px;
   border: 2px solid var(--border);
@@ -69,20 +79,6 @@ body {
   border-radius: 3px;
   background: var(--surface);
   box-shadow: 5px 5px 0 var(--border);
-}
-
-.panel-home-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border: 2px solid var(--border);
-  border-radius: 3px;
-  color: var(--text);
-  background: var(--accent-soft);
-  box-shadow: 3px 3px 0 var(--border);
-  font-size: 12px;
-  font-weight: 850;
 }
 
 .panel-home h2 {
@@ -219,8 +215,13 @@ body {
 }
 
 .company-identity .lci-company-icon {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 24px;
+  place-items: center;
   width: 24px;
   height: 24px;
+  overflow: hidden;
   border-radius: 2px;
   background: var(--surface);
 }
@@ -234,6 +235,22 @@ body {
   padding: 0;
   object-fit: contain;
   object-position: center;
+  opacity: 0;
+  transition: opacity 140ms ease;
+}
+
+.company-identity .lci-company-icon-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.company-identity .lci-company-icon-fallback[hidden] {
+  display: none;
 }
 
 .company-frequency {
