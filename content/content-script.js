@@ -1,10 +1,17 @@
-const DATA_URL = chrome.runtime.getURL("data/company-problems.json");
 const WIDGET_CLASS = "lc-company-widget";
+const INLINE_COMPANY_COUNT = CompanyProblemSearch.inlineCompanyCount;
 
 let problemData;
 let dataPromise;
 let currentSlug = "";
 let renderTimer;
+let companyIconObserver;
+
+function removeCompanyWidgets() {
+  companyIconObserver?.disconnect();
+  companyIconObserver = undefined;
+  document.querySelectorAll(`.${WIDGET_CLASS}`).forEach((widget) => widget.remove());
+}
 
 function getProblemSlug() {
   return location.pathname.match(/^\/problems\/([^/]+)/)?.[1] || "";
@@ -12,14 +19,9 @@ function getProblemSlug() {
 
 function loadProblemData() {
   if (!dataPromise) {
-    dataPromise = fetch(DATA_URL)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Company data request failed: ${response.status}`);
-        }
-        return response.json();
-      })
-      .then((data) => {
+    dataPromise = CompanyProblemSearch.load()
+      .then((problems) => {
+        const data = Object.fromEntries(problems.map((problem) => [problem.slug, problem]));
         problemData = data;
         return data;
       })
@@ -32,19 +34,16 @@ function loadProblemData() {
 }
 
 function createCompanyWidget(problem) {
-  const widget = document.createElement("section");
+  const slug = currentSlug;
+  const widget = document.createElement("div");
   widget.className = WIDGET_CLASS;
-  widget.setAttribute("aria-label", "Company interview frequency");
+  widget.setAttribute("aria-label", `Top ${Math.min(INLINE_COMPANY_COUNT, problem.companies.length)} companies by interview frequency`);
 
-  const heading = document.createElement("span");
-  heading.className = "lc-company-widget-heading";
-  heading.textContent = `Asked by ${problem.companies.length} companies`;
-  widget.appendChild(heading);
-
-  for (const company of problem.companies.slice(0, 20)) {
+  for (const company of problem.companies.slice(0, INLINE_COMPANY_COUNT)) {
     const tag = document.createElement("span");
     tag.className = "lc-company-tag";
     tag.title = `${company.name}: ${company.frequency}% frequency`;
+    tag.appendChild(CompanyProblemSearch.createCompanyIcon(company.name));
 
     const name = document.createElement("span");
     name.textContent = company.name;
@@ -57,26 +56,44 @@ function createCompanyWidget(problem) {
     widget.appendChild(tag);
   }
 
-  if (problem.companies.length > 20) {
-    const more = document.createElement("span");
-    more.className = "lc-company-more";
-    more.textContent = `+${problem.companies.length - 20} more`;
-    widget.appendChild(more);
+  const remainingCount = problem.companies.length - INLINE_COMPANY_COUNT;
+  if (remainingCount > 0) {
+    const moreButton = document.createElement("button");
+    moreButton.className = "lc-company-more";
+    moreButton.type = "button";
+    moreButton.textContent = `+${remainingCount} more`;
+    moreButton.title = `Show ${remainingCount} more companies in the side panel`;
+    moreButton.setAttribute("aria-label", `Show ${remainingCount} more companies in the side panel`);
+    moreButton.addEventListener("click", (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      chrome.runtime.sendMessage(
+        { type: "OPEN_COMPANY_PANEL", slug },
+        (response) => {
+          if (chrome.runtime.lastError || !response?.ok) {
+            const error = chrome.runtime.lastError?.message || response?.error || "Unknown error";
+            moreButton.textContent = "Open failed";
+            moreButton.title = `Could not open company details: ${error}`;
+            console.error("LeetCode Company Insights: unable to open company details.", error);
+          }
+        }
+      );
+    });
+    widget.appendChild(moreButton);
   }
-
   return widget;
 }
 
 async function renderCompanyWidget() {
   const slug = getProblemSlug();
   if (!slug) {
-    document.querySelectorAll(`.${WIDGET_CLASS}`).forEach((widget) => widget.remove());
+    removeCompanyWidgets();
     currentSlug = "";
     return;
   }
   if (slug !== currentSlug) {
     currentSlug = slug;
-    document.querySelectorAll(`.${WIDGET_CLASS}`).forEach((widget) => widget.remove());
+    removeCompanyWidgets();
   }
 
   const data = problemData || await loadProblemData();
@@ -84,9 +101,9 @@ async function renderCompanyWidget() {
     return;
   }
 
-  const problem = data[slug];
+  const problem = Object.prototype.hasOwnProperty.call(data, slug) ? data[slug] : undefined;
   if (!problem) {
-    document.querySelectorAll(`.${WIDGET_CLASS}`).forEach((widget) => widget.remove());
+    removeCompanyWidgets();
     return;
   }
 
@@ -104,6 +121,7 @@ async function renderCompanyWidget() {
   const widget = createCompanyWidget(problem);
   widget.dataset.slug = slug;
   title.insertAdjacentElement("afterend", widget);
+  companyIconObserver = CompanyProblemSearch.observeCompanyIcons(widget);
 }
 
 function scheduleRender() {

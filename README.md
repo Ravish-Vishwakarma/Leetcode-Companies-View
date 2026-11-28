@@ -4,10 +4,11 @@ A Manifest V3 Chrome extension that shows company interview frequency on LeetCod
 
 ## Features
 
-- Shows company tags and each company's reported frequency next to the problem title.
-- Includes difficulty and topics in the local problem index; the popup shows difficulty and links directly to problems.
+- Shows the three highest-frequency companies and their frequencies beside each problem title; click **+N more** to see the complete company list in the side panel.
+- The popup previews five search results; open the side panel to browse every match.
+- Includes difficulty and topics in the local problem index; problem links open directly on LeetCode.
 - Supports LeetCode problem pages on `leetcode.com` and `leetcode.cn`.
-- Keeps the index local, so browsing problem pages does not make network requests.
+- Keeps the problem index local. Company icons use bundled assets where available and Google's favicon service for other companies.
 
 ## Data source and updates
 
@@ -20,6 +21,8 @@ node scripts/build-company-data.js
 ```
 
 The script downloads the source repository's current `main` branch and writes `data/company-problems.json`.
+
+Company names are mapped to likely company websites before requesting `https://www.google.com/s2/favicons?domain=<domain>&sz=32`. Unknown names use a `.com` domain guess; if no icon is available, the UI shows company initials. Google may serve the favicon from `gstatic.com`.
 
 ## Load in Chrome
 

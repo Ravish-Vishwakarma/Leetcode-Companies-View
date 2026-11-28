@@ -3,7 +3,7 @@
   "name": "LeetCode Company Insights",
   "description": "See company interview frequency and topics on LeetCode problems.",
   "version": "1.0.0",
-  "minimum_chrome_version": "114",
+  "minimum_chrome_version": "116",
   "action": {
     "default_title": "LeetCode Company Insights",
     "default_popup": "popup/popup.html",
@@ -18,20 +18,37 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
+  "permissions": ["sidePanel"],
+  "host_permissions": [
+    "https://www.google.com/*",
+    "https://*.gstatic.com/*"
+  ],
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
   "content_scripts": [
     {
       "matches": [
         "https://leetcode.com/problems/*",
         "https://leetcode.cn/problems/*"
       ],
-      "js": ["content/content-script.js"],
+      "js": ["shared/problem-search.js", "content/content-script.js"],
       "css": ["content/content.css"],
       "run_at": "document_idle"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["data/company-problems.json"],
+      "resources": [
+        "data/company-problems.json",
+        "reference/logo_amazon.png",
+        "reference/logo_google.png",
+        "reference/logo_meta.png",
+        "reference/logo_microsoft.png"
+      ],
       "matches": [
         "https://leetcode.com/*",
         "https://leetcode.cn/*"

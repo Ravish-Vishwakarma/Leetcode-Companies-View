@@ -1,142 +1,145 @@
-const CONTEXT_MENU_ID = "boilerplate-selection";
-const ALARM_NAME = "boilerplate-heartbeat";
+const COMPANY_DOMAINS = {
+  amazon: "amazon.com",
+  google: "google.com",
+  meta: "meta.com",
+  facebook: "meta.com",
+  microsoft: "microsoft.com",
+  uber: "uber.com",
+  bloomberg: "bloomberg.com",
+  apple: "apple.com",
+  netflix: "netflix.com",
+  adobe: "adobe.com",
+  bytedance: "bytedance.com",
+  "goldman sachs": "goldmansachs.com",
+  oracle: "oracle.com",
+  linkedin: "linkedin.com",
+  yahoo: "yahoo.com",
+  flipkart: "flipkart.com",
+  phonepe: "phonepe.com",
+  salesforce: "salesforce.com",
+  swiggy: "swiggy.com",
+  zomato: "zomato.com",
+  meesho: "meesho.com",
+  paytm: "paytm.com",
+  groww: "groww.in",
+  myntra: "myntra.com",
+  "jpmorgan chase": "jpmorganchase.com",
+  tcs: "tcs.com",
+  infosys: "infosys.com",
+  wipro: "wipro.com",
+  accenture: "accenture.com",
+  cognizant: "cognizant.com",
+  capgemini: "capgemini.com",
+  "walmart labs": "walmart.com",
+  "capital one": "capitalone.com",
+  doordash: "doordash.com",
+  tiktok: "tiktok.com"
+};
+const companyIconCache = new Map();
+const pendingCompanyIcons = new Map();
 
-chrome.runtime.onInstalled.addListener(async (details) => {
-  const defaultSettings = {
-    enabled: true,
-    highlightColor: "#fff3cd",
-    pageTitle: "",
-    badgeText: "HI",
-    badgeColor: "#1a73e8"
-  };
-  const savedSettings = await chrome.storage.sync.get(defaultSettings);
-  const missingSettings = Object.fromEntries(
-    Object.entries(defaultSettings).filter(([key]) => savedSettings[key] === undefined)
-  );
-
-  if (Object.keys(missingSettings).length > 0) {
-    await chrome.storage.sync.set(missingSettings);
+function getCompanyDomain(company) {
+  const normalized = company.trim().toLowerCase();
+  const mappedDomain = Object.prototype.hasOwnProperty.call(COMPANY_DOMAINS, normalized)
+    ? COMPANY_DOMAINS[normalized]
+    : undefined;
+  if (mappedDomain) {
+    return mappedDomain;
   }
 
-  await chrome.action.setBadgeText({ text: savedSettings.badgeText });
-  await chrome.action.setBadgeBackgroundColor({ color: savedSettings.badgeColor });
+  const guessedDomain = normalized.replace(/[^a-z0-9]/g, "");
+  if (!guessedDomain) {
+    throw new Error("No website domain is available for this company.");
+  }
+  return `${guessedDomain}.com`;
+}
 
-  if (details.reason === "install") {
-    chrome.runtime.openOptionsPage();
+async function readBlobAsDataUrl(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = "";
+  const chunkSize = 0x8000;
+  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
+  }
+  return `data:${blob.type};base64,${btoa(binary)}`;
+}
+
+function getCompanyIcon(company) {
+  const domain = getCompanyDomain(company);
+  if (companyIconCache.has(domain)) {
+    return Promise.resolve(companyIconCache.get(domain));
+  }
+  if (pendingCompanyIcons.has(domain)) {
+    return pendingCompanyIcons.get(domain);
   }
 
-  chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: CONTEXT_MENU_ID,
-      title: "Highlight selected text",
-      contexts: ["selection"]
-    });
+  const url = new URL("https://www.google.com/s2/favicons");
+  url.searchParams.set("domain", domain);
+  url.searchParams.set("sz", "32");
+  const request = fetch(url.toString())
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`Favicon request failed (${response.status}).`);
+      }
+      return response.blob();
+    })
+    .then((blob) => {
+      if (!blob.type.startsWith("image/") || blob.size > 200000) {
+        throw new Error("The favicon service returned an invalid image.");
+      }
+      return readBlobAsDataUrl(blob);
+    })
+    .then((dataUrl) => {
+      companyIconCache.set(domain, dataUrl);
+      return dataUrl;
+    })
+    .finally(() => pendingCompanyIcons.delete(domain));
+  pendingCompanyIcons.set(domain, request);
+  return request;
+}
 
-    chrome.contextMenus.create({
-      id: "open-side-panel",
-      title: "Open extension side panel",
-      contexts: ["page", "selection"]
-    });
-  });
-
-  await chrome.alarms.create(ALARM_NAME, {
-    periodInMinutes: 30
-  });
-});
-
-chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === CONTEXT_MENU_ID && tab?.id) {
-    await chrome.tabs.sendMessage(tab.id, {
-      type: "HIGHLIGHT_SELECTION",
-      text: info.selectionText
-    });
-  }
-
-  if (info.menuItemId === "open-side-panel" && tab?.windowId) {
-    await chrome.sidePanel.open({ windowId: tab.windowId });
-  }
-});
-
-chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM_NAME) {
-    console.log("Boilerplate heartbeat:", new Date().toISOString());
-  }
-});
-
-chrome.commands.onCommand.addListener(async (command, tab) => {
-  if (command === "toggle-inversion" && tab?.id) {
-    await chrome.tabs.sendMessage(tab.id, { type: "TOGGLE_INVERSION" });
-  }
-});
-
-chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message.type === "GET_SETTINGS") {
-    chrome.storage.sync.get(["enabled", "highlightColor", "badgeText", "badgeColor"]).then(sendResponse);
-    return true;
-  }
-
-  if (message.type === "SET_BADGE") {
-    const text = String(message.text ?? "");
-    const color = String(message.color ?? "");
-
-    if (text.length > 4) {
-      sendResponse({ ok: false, error: "Badge text must be 4 characters or fewer." });
-      return;
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message?.type === "FETCH_COMPANY_ICON") {
+    if (typeof message.company !== "string" || !message.company.trim() || message.company.length > 100) {
+      sendResponse({ ok: false, error: "Invalid company name." });
+      return false;
     }
 
-    if (!/^#[0-9a-f]{6}$/i.test(color)) {
-      sendResponse({ ok: false, error: "Choose a valid six-digit badge color." });
-      return;
-    }
-
-    Promise.all([
-      chrome.action.setBadgeText({ text }),
-      chrome.action.setBadgeBackgroundColor({ color })
-    ]).then(() => {
-      sendResponse({ ok: true });
-    }).catch((error) => {
-      sendResponse({ ok: false, error: error.message || String(error) });
-    });
-    return true;
-  }
-
-  if (message.type === "SHOW_NOTIFICATION") {
-    chrome.notifications.create({
-      type: "basic",
-      iconUrl: chrome.runtime.getURL("icons/128.png"),
-      title: "Chrome Extension Boilerplate",
-      message: "This notification was created by the background service worker."
-    }, (notificationId) => {
-      const error = chrome.runtime.lastError;
-      sendResponse({
-        ok: !error && Boolean(notificationId),
-        error: error?.message
+    getCompanyIcon(message.company)
+      .then((dataUrl) => sendResponse({ ok: true, dataUrl }))
+      .catch((error) => {
+        const errorMessage = error instanceof Error ? error.message : String(error);
+        console.warn("LeetCode Company Insights: unable to fetch company favicon.", errorMessage);
+        sendResponse({ ok: false, error: errorMessage });
       });
-    });
     return true;
   }
 
-  if (message.type === "DOWNLOAD_SAMPLE") {
-    const content = "Chrome Extension Boilerplate sample download";
-    const url = `data:text/plain;charset=utf-8,${encodeURIComponent(content)}`;
-    chrome.downloads.download({
-      url,
-      filename: "extension-boilerplate.txt",
-      saveAs: true
-    });
+  if (message?.type !== "OPEN_COMPANY_PANEL") {
+    return false;
   }
-});
 
-chrome.omnibox.onInputEntered.addListener(async (text) => {
-  const query = encodeURIComponent(text.trim() || "Chrome Extension Boilerplate");
-  await chrome.tabs.create({ url: `https://www.google.com/search?q=${query}` });
-});
+  const tabId = sender.tab?.id;
+  const slug = message.slug;
+  if (typeof tabId !== "number" || typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) {
+    sendResponse({ ok: false, error: "Invalid problem or tab." });
+    return false;
+  }
 
-chrome.omnibox.onInputChanged.addListener((text, suggest) => {
-  suggest([
-    {
-      content: text,
-      description: `Search Google for: ${text || "Chrome Extension Boilerplate"}`
+  (async () => {
+    try {
+      await chrome.sidePanel.open({ tabId });
+      await chrome.sidePanel.setOptions({
+        tabId,
+        path: `sidepanel/sidepanel.html?slug=${encodeURIComponent(slug)}`,
+        enabled: true
+      });
+      sendResponse({ ok: true });
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : String(error);
+      console.error("LeetCode Company Insights: unable to open company side panel.", errorMessage);
+      sendResponse({ ok: false, error: errorMessage });
     }
-  ]);
+  })();
+  return true;
 });
