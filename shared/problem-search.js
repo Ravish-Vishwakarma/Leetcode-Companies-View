@@ -33,6 +33,11 @@ window.CompanyProblemSearch = {
   inlineCompanyCount: 3,
 
   async load() {
+    const stored = await chrome.storage.local.get("companyProblems");
+    if (stored.companyProblems) {
+      return Object.entries(stored.companyProblems).map(([slug, problem]) => ({ slug, ...problem }));
+    }
+
     const response = await fetch(chrome.runtime.getURL("data/company-problems.json"));
     if (!response.ok) {
       throw new Error(`Company data request failed: ${response.status}`);

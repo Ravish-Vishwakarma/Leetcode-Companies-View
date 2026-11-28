@@ -1,0 +1,96 @@
+html[data-lci-theme="dark"] {
+  color-scheme: dark;
+  --page: #000000;
+  --surface: #000000;
+  --surface-raised: #000000;
+  --surface-hover: #000000;
+  --border: #343434;
+  --text: #f0f6f4;
+  --muted: #bfd0d2;
+  --subtle: #93adb2;
+  --accent: #ffc45c;
+  --accent-soft: #000000;
+}
+
+html[data-lci-theme="dark"] body {
+  color: var(--text);
+  background: var(--page);
+}
+
+html[data-lci-theme="dark"] .popup-header,
+html[data-lci-theme="dark"] .page-header,
+html[data-lci-theme="dark"] .settings-header {
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .eyebrow {
+  color: #ffd37b;
+}
+
+html[data-lci-theme="dark"] .page-description {
+  color: #d4e5e5;
+}
+
+html[data-lci-theme="dark"] .secondary-button,
+html[data-lci-theme="dark"] .load-more,
+html[data-lci-theme="dark"] .problem-count,
+html[data-lci-theme="dark"] .company-frequency {
+  color: var(--text);
+}
+
+html[data-lci-theme="dark"] .secondary-button:hover,
+html[data-lci-theme="dark"] .load-more:hover,
+html[data-lci-theme="dark"] .panel-link:hover {
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] #show-companies-button {
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] #show-companies-button:hover {
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] footer {
+  color: var(--muted);
+}
+
+html[data-lci-theme="dark"] input,
+html[data-lci-theme="dark"] select,
+html[data-lci-theme="dark"] .company-chip,
+html[data-lci-theme="dark"] .lci-company-icon {
+  color: var(--text);
+  background: var(--surface-raised);
+}
+
+html[data-lci-theme="dark"] .problem-card:hover {
+  background: var(--surface-hover);
+}
+
+html[data-lci-theme="dark"] .difficulty.easy {
+  color: #a8e1c0;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .difficulty.medium {
+  color: #ffd37b;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .difficulty.hard {
+  color: #ffb1a6;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .company-chip-frequency {
+  color: #ffd37b;
+}
+
+html[data-lci-theme="dark"] .theme-options input {
+  accent-color: var(--accent);
+}
+
+html[data-lci-theme="dark"] .data-summary {
+  border-color: var(--accent);
+}

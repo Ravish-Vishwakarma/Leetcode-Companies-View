@@ -115,6 +115,23 @@ h1 {
   outline-offset: 3px;
 }
 
+.settings-button {
+  justify-self: center;
+  padding: 5px 9px;
+  border: 0;
+  color: var(--muted);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.settings-button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
 footer {
   padding-top: 12px;
   border-top: 2px solid var(--border);

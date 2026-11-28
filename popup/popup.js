@@ -2,6 +2,7 @@ const problemCountElement = document.getElementById("problem-count");
 const statusElement = document.getElementById("status");
 const showCompaniesButton = document.getElementById("show-companies-button");
 const openExplorerButton = document.getElementById("open-explorer-button");
+const openSettingsButton = document.getElementById("open-settings-button");
 let activeProblem;
 
 function getLeetCodeProblemSlug(tabUrl) {
@@ -80,6 +81,16 @@ openExplorerButton.addEventListener("click", async () => {
   } catch (error) {
     statusElement.textContent = `Could not open the problem explorer: ${String(error)}`;
     console.error("LeetCode Company Insights: unable to open the problem explorer.", error);
+  }
+});
+
+openSettingsButton.addEventListener("click", async () => {
+  try {
+    await chrome.runtime.openOptionsPage();
+    window.close();
+  } catch (error) {
+    statusElement.textContent = `Could not open settings: ${String(error)}`;
+    console.error("LeetCode Company Insights: unable to open settings.", error);
   }
 });
 

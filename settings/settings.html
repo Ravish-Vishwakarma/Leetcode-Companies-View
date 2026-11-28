@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Settings · LeetCode Company Insights</title>
+    <link rel="stylesheet" href="settings.css">
+    <link rel="stylesheet" href="../shared/theme.css">
+  </head>
+  <body>
+    <header class="settings-header">
+      <img src="../icons/icon.png" alt="" class="settings-icon">
+      <div>
+        <p class="eyebrow">LEETCODE COMPANY INSIGHTS</p>
+        <h1>Settings</h1>
+      </div>
+    </header>
+
+    <main>
+      <section class="settings-card" aria-labelledby="appearance-heading">
+        <h2 id="appearance-heading">Appearance</h2>
+        <p>Choose the color theme for the extension.</p>
+        <fieldset class="theme-options">
+          <legend>Color theme</legend>
+          <label><input type="radio" name="theme" value="light" checked> Light</label>
+          <label><input type="radio" name="theme" value="dark"> Dark</label>
+        </fieldset>
+        <p id="theme-status" class="settings-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="settings-card" aria-labelledby="data-heading">
+        <h2 id="data-heading">Company data</h2>
+        <p>Download the latest company interview data from the source repository. Your current data stays available if the update fails.</p>
+        <p id="data-summary" class="data-summary" role="status" aria-live="polite">Checking the current dataset…</p>
+        <button id="update-data-button" class="primary-button" type="button">Update data</button>
+        <p id="update-status" class="settings-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <script src="../shared/theme.js"></script>
+    <script src="../shared/company-data.js"></script>
+    <script src="../shared/problem-search.js"></script>
+    <script src="settings.js"></script>
+  </body>
+</html>

@@ -88,6 +88,34 @@
   cursor: not-allowed;
 }
 
+html[data-lci-theme="dark"] .lc-company-tag {
+  border-color: rgba(135, 204, 198, 0.34);
+  color: #eaf5f3;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .lci-company-icon {
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .lc-company-more {
+  border-color: rgba(255, 196, 92, 0.56);
+  color: #ffd37b;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .lc-company-more:hover,
+html[data-lci-theme="dark"] .lc-company-more:focus-visible {
+  border-color: #ffd37b;
+  background: #000000;
+}
+
+html[data-lci-theme="dark"] .lc-company-more:disabled {
+  border-color: #343434;
+  color: #888;
+  background: #000000;
+}
+
 @media (max-width: 700px) {
   .lc-company-widget {
     gap: 4px;
