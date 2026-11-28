@@ -1,10 +1,9 @@
 const pageTitleElement = document.getElementById("page-title");
-const searchInput = document.getElementById("search");
-const resultsElement = document.getElementById("results");
-const statusElement = document.getElementById("status");
 const problemCountElement = document.getElementById("problem-count");
+const panelHomeElement = document.getElementById("panel-home");
+const panelMessageElement = document.getElementById("panel-message");
+const panelLinkElement = document.querySelector(".panel-link");
 const detailsElement = document.getElementById("problem-details");
-const searchViewElement = document.getElementById("search-view");
 const problemTitleElement = document.getElementById("problem-title");
 const problemMetaElement = document.getElementById("problem-meta");
 const topicListElement = document.getElementById("topic-list");
@@ -12,22 +11,17 @@ const companyListElement = document.getElementById("company-list");
 let problems = [];
 let companyIconObserver;
 
-function renderResults(query) {
-  const matches = CompanyProblemSearch.filter(problems, query);
-  resultsElement.replaceChildren();
-
-  if (matches.length === 0) {
-    statusElement.textContent = "No matching problems found.";
-    return;
-  }
-
-  statusElement.textContent = `${matches.length.toLocaleString()} matching ${matches.length === 1 ? "problem" : "problems"}.`;
-  const fragment = document.createDocumentFragment();
-  for (const problem of matches) {
-    fragment.appendChild(CompanyProblemSearch.createResult(problem));
-  }
-  resultsElement.appendChild(fragment);
-}
+panelLinkElement.addEventListener("click", (event) => {
+  event.preventDefault();
+  chrome.runtime.sendMessage({ type: "OPEN_PROBLEM_EXPLORER", query: "" }, (response) => {
+    if (!chrome.runtime.lastError && response?.ok) {
+      return;
+    }
+    const error = chrome.runtime.lastError?.message || response?.error || "Unknown error";
+    panelMessageElement.textContent = `Could not open the problem explorer: ${error}`;
+    console.error("LeetCode Company Insights: unable to open the problem explorer.", error);
+  });
+});
 
 function renderProblemDetails(problem) {
   pageTitleElement.textContent = "All companies";
@@ -66,17 +60,10 @@ function renderProblemDetails(problem) {
     fragment.appendChild(row);
   }
   companyListElement.appendChild(fragment);
-  searchViewElement.hidden = true;
+  panelHomeElement.hidden = true;
   detailsElement.hidden = false;
   companyIconObserver?.disconnect();
   companyIconObserver = CompanyProblemSearch.observeCompanyIcons(companyListElement, companyListElement);
-}
-
-function renderSearchView(query) {
-  searchInput.value = query;
-  searchInput.addEventListener("input", () => renderResults(searchInput.value));
-  renderResults(query);
-  searchInput.focus();
 }
 
 CompanyProblemSearch.load()
@@ -85,26 +72,23 @@ CompanyProblemSearch.load()
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("slug");
     const problem = slug ? problems.find((item) => item.slug === slug) : undefined;
-    if (slug) {
-      if (problem) {
-        renderProblemDetails(problem);
-      } else {
-        pageTitleElement.textContent = "Company information";
-        problemCountElement.textContent = "Unavailable";
-        problemTitleElement.textContent = "No company data found";
-        problemMetaElement.textContent = "This problem is not included in the bundled data.";
-        topicListElement.replaceChildren();
-        companyListElement.replaceChildren();
-        searchViewElement.hidden = true;
-        detailsElement.hidden = false;
-      }
+    if (problem) {
+      renderProblemDetails(problem);
+    } else if (slug) {
+      pageTitleElement.textContent = "Company details";
+      problemCountElement.textContent = "Unavailable";
+      panelHomeElement.hidden = true;
+      problemTitleElement.textContent = "No company data found";
+      problemMetaElement.textContent = "This problem is not included in the bundled data.";
+      topicListElement.replaceChildren();
+      companyListElement.replaceChildren();
+      detailsElement.hidden = false;
     } else {
-      pageTitleElement.textContent = "All matching problems";
-      problemCountElement.textContent = `${problems.length.toLocaleString()} problems`;
-      renderSearchView(params.get("q") || "");
+      pageTitleElement.textContent = "Company details";
+      problemCountElement.textContent = "";
     }
   })
   .catch((error) => {
-    statusElement.textContent = "Company data could not be loaded.";
+    panelMessageElement.textContent = "Company data could not be loaded.";
     console.error("LeetCode Company Insights: unable to load company data.", error);
   });

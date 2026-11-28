@@ -12,21 +12,21 @@
       <header class="popup-header">
         <div>
           <p class="eyebrow">LEETCODE</p>
-          <h1 id="page-title">All matching problems</h1>
+          <h1 id="page-title">Company details</h1>
         </div>
         <span id="problem-count" class="problem-count">…</span>
       </header>
+      <section id="panel-home" class="panel-home">
+        <span class="panel-home-icon" aria-hidden="true">LC</span>
+        <h2>Company details for a problem</h2>
+        <p id="panel-message">Open a LeetCode problem and choose <strong>+N more</strong> beside the title to see its complete company list here.</p>
+        <a class="panel-link" href="../problems/problems.html" target="_blank" rel="noreferrer">Browse all problems</a>
+      </section>
       <section id="problem-details" class="problem-details" hidden>
         <h2 id="problem-title"></h2>
         <p id="problem-meta" class="problem-meta"></p>
         <div id="topic-list" class="topic-list" aria-label="Problem topics"></div>
         <div id="company-list" class="company-list"></div>
-      </section>
-      <section id="search-view" class="search-view">
-        <label class="search-label" for="search">Find a problem or company</label>
-        <input id="search" type="search" placeholder="e.g. Two Sum or Amazon" autocomplete="off">
-        <p id="status" class="status" role="status" aria-live="polite">Loading company data…</p>
-        <div class="results" id="results"></div>
       </section>
       <footer>
         Data from <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">leetcode-company-wise-problems</a>

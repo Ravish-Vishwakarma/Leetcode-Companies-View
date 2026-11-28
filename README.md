@@ -1,11 +1,13 @@
 # LeetCode Company Insights
 
-A Manifest V3 Chrome extension that shows company interview frequency on LeetCode problem pages and lets you search problems by title or company from the toolbar popup.
+A Manifest V3 Chrome extension that shows company interview frequency on LeetCode problem pages and provides a searchable problem explorer.
 
 ## Features
 
 - Shows the three highest-frequency companies and their frequencies beside each problem title; click **+N more** to see the complete company list in the side panel.
-- The popup previews five search results; open the side panel to browse every match.
+- The popup is a simple launcher for the Problem Explorer.
+- The explorer opens in its own tab and closes the side panel rather than replacing its view.
+- Filter the explorer by company, difficulty, and topic, or search by problem and company name.
 - Includes difficulty and topics in the local problem index; problem links open directly on LeetCode.
 - Supports LeetCode problem pages on `leetcode.com` and `leetcode.cn`.
 - Keeps the problem index local. Company icons use bundled assets where available and Google's favicon service for other companies.
@@ -25,6 +27,8 @@ The script downloads the source repository's current `main` branch and writes `d
 Company names are mapped to likely company websites before requesting `https://www.google.com/s2/favicons?domain=<domain>&sz=32`. Unknown names use a `.com` domain guess; if no icon is available, the UI shows company initials. Google may serve the favicon from `gstatic.com`.
 
 ## Load in Chrome
+
+Chrome 141 or newer is required for the extension to close its side panel when opening the explorer.
 
 1. Run the data update command above if `data/company-problems.json` is missing or needs refreshing.
 2. Open `chrome://extensions` and enable **Developer mode**.

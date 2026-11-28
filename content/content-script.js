@@ -33,7 +33,7 @@ function loadProblemData() {
   return dataPromise;
 }
 
-function createCompanyWidget(problem) {
+function createCompanyWidget(problem, panelError) {
   const slug = currentSlug;
   const widget = document.createElement("div");
   widget.className = WIDGET_CLASS;
@@ -64,21 +64,27 @@ function createCompanyWidget(problem) {
     moreButton.textContent = `+${remainingCount} more`;
     moreButton.title = `Show ${remainingCount} more companies in the side panel`;
     moreButton.setAttribute("aria-label", `Show ${remainingCount} more companies in the side panel`);
-    moreButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      chrome.runtime.sendMessage(
-        { type: "OPEN_COMPANY_PANEL", slug },
-        (response) => {
-          if (chrome.runtime.lastError || !response?.ok) {
-            const error = chrome.runtime.lastError?.message || response?.error || "Unknown error";
-            moreButton.textContent = "Open failed";
-            moreButton.title = `Could not open company details: ${error}`;
-            console.error("LeetCode Company Insights: unable to open company details.", error);
+    if (panelError) {
+      moreButton.disabled = true;
+      moreButton.title = `Could not prepare company details: ${panelError}`;
+      moreButton.setAttribute("aria-label", "Company details panel unavailable");
+    } else {
+      moreButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        chrome.runtime.sendMessage(
+          { type: "OPEN_COMPANY_PANEL", slug },
+          (response) => {
+            if (chrome.runtime.lastError || !response?.ok) {
+              const error = chrome.runtime.lastError?.message || response?.error || "Unknown error";
+              moreButton.textContent = "Open failed";
+              moreButton.title = `Could not open company details: ${error}`;
+              console.error("LeetCode Company Insights: unable to open company details.", error);
+            }
           }
-        }
-      );
-    });
+        );
+      });
+    }
     widget.appendChild(moreButton);
   }
   return widget;
@@ -118,7 +124,23 @@ async function renderCompanyWidget() {
   }
   existing?.remove();
 
-  const widget = createCompanyWidget(problem);
+  let panelError;
+  if (problem.companies.length > INLINE_COMPANY_COUNT) {
+    try {
+      const response = await chrome.runtime.sendMessage({ type: "CONFIGURE_COMPANY_PANEL", slug });
+      if (!response?.ok) {
+        throw new Error(response?.error || "No response from the extension service worker.");
+      }
+    } catch (error) {
+      panelError = String(error);
+      console.error("LeetCode Company Insights: unable to prepare company details.", error);
+    }
+  }
+  if (slug !== currentSlug || !title.isConnected) {
+    return;
+  }
+
+  const widget = createCompanyWidget(problem, panelError);
   widget.dataset.slug = slug;
   title.insertAdjacentElement("afterend", widget);
   companyIconObserver = CompanyProblemSearch.observeCompanyIcons(widget);

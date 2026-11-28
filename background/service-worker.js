@@ -98,6 +98,53 @@ function getCompanyIcon(company) {
   return request;
 }
 
+function getCompanyPanelPath(slug) {
+  return `sidepanel/sidepanel.html?slug=${encodeURIComponent(slug)}`;
+}
+
+function isValidPanelRequest(tabId, slug) {
+  return typeof tabId === "number" &&
+    typeof slug === "string" &&
+    /^[a-z0-9-]+$/.test(slug);
+}
+
+function respondWithExtensionError(error, sendResponse) {
+  const errorMessage = error instanceof Error ? error.message : String(error);
+  console.error("LeetCode Company Insights: extension operation failed.", errorMessage);
+  sendResponse({ ok: false, error: errorMessage });
+}
+
+async function openProblemExplorer(query) {
+  const [activeTab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+  if (typeof activeTab?.id !== "number" || typeof activeTab.windowId !== "number") {
+    throw new Error("Could not find the active browser tab.");
+  }
+
+  const explorerUrl = new URL(chrome.runtime.getURL("problems/problems.html"));
+  explorerUrl.searchParams.set("q", query);
+  await chrome.tabs.create({ url: explorerUrl.href });
+
+  const sidePanelContexts = await chrome.runtime.getContexts({
+    contextTypes: ["SIDE_PANEL"],
+    windowIds: [activeTab.windowId]
+  });
+  if (sidePanelContexts.length === 0) {
+    return;
+  }
+
+  try {
+    await chrome.sidePanel.close({ tabId: activeTab.id });
+  } catch (tabCloseError) {
+    try {
+      await chrome.sidePanel.close({ windowId: activeTab.windowId });
+    } catch (windowCloseError) {
+      const tabError = tabCloseError instanceof Error ? tabCloseError.message : String(tabCloseError);
+      const windowError = windowCloseError instanceof Error ? windowCloseError.message : String(windowCloseError);
+      throw new Error(`Could not close the side panel: ${tabError}; ${windowError}`);
+    }
+  }
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "FETCH_COMPANY_ICON") {
     if (typeof message.company !== "string" || !message.company.trim() || message.company.length > 100) {
@@ -115,31 +162,51 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message?.type === "CONFIGURE_COMPANY_PANEL") {
+    const tabId = sender.tab?.id;
+    const slug = message.slug;
+    if (!isValidPanelRequest(tabId, slug)) {
+      sendResponse({ ok: false, error: "Invalid problem or tab." });
+      return false;
+    }
+
+    chrome.sidePanel.setOptions({
+      tabId,
+      path: getCompanyPanelPath(slug),
+      enabled: true
+    }).then(() => {
+      sendResponse({ ok: true });
+    }).catch((error) => {
+      respondWithExtensionError(error, sendResponse);
+    });
+    return true;
+  }
+
+  if (message?.type === "OPEN_PROBLEM_EXPLORER") {
+    if (typeof message.query !== "string" || message.query.length > 500) {
+      sendResponse({ ok: false, error: "Invalid problem explorer query." });
+      return false;
+    }
+
+    openProblemExplorer(message.query)
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => respondWithExtensionError(error, sendResponse));
+    return true;
+  }
+
   if (message?.type !== "OPEN_COMPANY_PANEL") {
     return false;
   }
 
   const tabId = sender.tab?.id;
   const slug = message.slug;
-  if (typeof tabId !== "number" || typeof slug !== "string" || !/^[a-z0-9-]+$/.test(slug)) {
+  if (!isValidPanelRequest(tabId, slug)) {
     sendResponse({ ok: false, error: "Invalid problem or tab." });
     return false;
   }
 
-  (async () => {
-    try {
-      await chrome.sidePanel.open({ tabId });
-      await chrome.sidePanel.setOptions({
-        tabId,
-        path: `sidepanel/sidepanel.html?slug=${encodeURIComponent(slug)}`,
-        enabled: true
-      });
-      sendResponse({ ok: true });
-    } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
-      console.error("LeetCode Company Insights: unable to open company side panel.", errorMessage);
-      sendResponse({ ok: false, error: errorMessage });
-    }
-  })();
+  chrome.sidePanel.open({ tabId })
+    .then(() => sendResponse({ ok: true }))
+    .catch((error) => respondWithExtensionError(error, sendResponse));
   return true;
 });

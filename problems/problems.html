@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Problem Explorer · LeetCode Company Insights</title>
+    <link rel="stylesheet" href="problems.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <a class="brand" href="problems.html" aria-label="LeetCode Company Insights home">
+        <img class="brand-icon" src="../icons/icon.png" alt="">
+        <span>
+          <span class="eyebrow">LEETCODE COMPANY INSIGHTS</span>
+          <span class="brand-title">Problem Explorer</span>
+        </span>
+      </a>
+      <p class="page-description">Find interview questions by company, difficulty, or topic.</p>
+    </header>
+
+    <main>
+      <section class="filter-panel" aria-label="Problem filters">
+        <label class="search-filter">
+          <span>Search</span>
+          <input id="search" type="search" placeholder="Problem or company name" autocomplete="off">
+        </label>
+        <label>
+          <span>Company</span>
+          <select id="company-filter">
+            <option value="">All companies</option>
+          </select>
+        </label>
+        <label>
+          <span>Difficulty</span>
+          <select id="difficulty-filter">
+            <option value="">All difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </label>
+        <label>
+          <span>Topic</span>
+          <select id="topic-filter">
+            <option value="">All topics</option>
+          </select>
+        </label>
+      </section>
+
+      <div class="list-toolbar">
+        <p id="results-count" role="status" aria-live="polite">Loading problems…</p>
+        <button id="reset-filters" type="button">Reset filters</button>
+      </div>
+      <section id="problem-list" class="problem-list" aria-label="LeetCode problems"></section>
+      <p id="empty-state" class="empty-state" hidden>No problems match these filters.</p>
+      <button id="load-more" class="load-more" type="button" hidden>Load more</button>
+    </main>
+
+    <footer>
+      Data from <a href="https://github.com/liquidslr/leetcode-company-wise-problems" target="_blank" rel="noreferrer">leetcode-company-wise-problems</a>
+    </footer>
+    <script src="../shared/problem-search.js"></script>
+    <script src="problems.js"></script>
+  </body>
+</html>
