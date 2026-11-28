@@ -27,6 +27,16 @@ The script downloads the source repository's current `main` branch and writes `d
 
 Company names are mapped to likely company websites before requesting `https://www.google.com/s2/favicons?domain=<domain>&sz=32`. Unknown names use a `.com` domain guess; if no icon is available, the UI shows company initials. Google may serve the favicon from `gstatic.com`.
 
+Badges:
+<img width="790" height="247" alt="image" src="https://github.com/user-attachments/assets/51f06f5e-b5e6-4117-b830-a6348f258776" />
+
+All Companies View:
+<img width="367" height="940" alt="image" src="https://github.com/user-attachments/assets/a06d9df0-05e7-43df-8989-1c522760b53e" />
+
+Explorer:
+<img width="1192" height="932" alt="image" src="https://github.com/user-attachments/assets/1cb3d099-2e7e-4c5b-94ad-012359086239" />
+
+
 ## Load in Chrome
 
 Chrome 141 or newer is required for the extension to close its side panel when opening the explorer.
