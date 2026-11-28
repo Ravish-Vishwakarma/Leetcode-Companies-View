@@ -37,7 +37,6 @@ main {
   border: 3px solid var(--border);
   border-radius: 3px;
   background: #c9e8ff;
-  box-shadow: 5px 5px 0 var(--border);
 }
 
 .eyebrow {
@@ -68,18 +67,6 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-.popup-description {
-  margin: 0;
-  padding: 12px;
-  border: 2px solid var(--border);
-  border-radius: 2px;
-  background: var(--surface);
-  box-shadow: 3px 3px 0 var(--border);
-  font-size: 12px;
-  font-weight: 650;
-  line-height: 1.5;
-}
-
 .status {
   min-height: 16px;
   margin: 0;
@@ -108,6 +95,14 @@ h1 {
   background: #ffd454;
   box-shadow: 6px 6px 0 var(--border);
   transform: translate(-2px, -2px);
+}
+
+#show-companies-button {
+  background: #d3ded7;
+}
+
+#show-companies-button:hover {
+  background: #c2d2c7;
 }
 
 .secondary-button:active {

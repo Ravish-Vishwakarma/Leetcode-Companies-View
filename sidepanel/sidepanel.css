@@ -127,11 +127,6 @@ body {
   overflow: hidden;
 }
 
-.problem-details[hidden],
-.panel-home[hidden] {
-  display: none;
-}
-
 [hidden] {
   display: none !important;
 }

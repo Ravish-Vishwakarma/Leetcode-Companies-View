@@ -41,14 +41,6 @@ window.CompanyProblemSearch = {
     return Object.entries(data).map(([slug, problem]) => ({ slug, ...problem }));
   },
 
-  filter(problems, query) {
-    const normalizedQuery = query.trim().toLocaleLowerCase();
-    return problems.filter((problem) => {
-      return problem.title.toLocaleLowerCase().includes(normalizedQuery) ||
-        problem.companies.some((company) => company.name.toLocaleLowerCase().includes(normalizedQuery));
-    });
-  },
-
   createCompanyIcon(company) {
     const wrapper = document.createElement("span");
     wrapper.className = "lci-company-icon";
@@ -83,9 +75,13 @@ window.CompanyProblemSearch = {
     }
 
     chrome.runtime.sendMessage({ type: "FETCH_COMPANY_ICON", company }, (response) => {
-      if (chrome.runtime.lastError || !response?.ok || !response.dataUrl) {
+      if (chrome.runtime.lastError || !response?.ok) {
         const error = chrome.runtime.lastError?.message || response?.error || "No favicon available.";
         console.warn(`LeetCode Company Insights: using initials for ${company}.`, error);
+        showCompanyIconFallback(image);
+        return;
+      }
+      if (!response.dataUrl) {
         showCompanyIconFallback(image);
         return;
       }
@@ -115,30 +111,5 @@ window.CompanyProblemSearch = {
     }, { root, rootMargin: "72px" });
     images.forEach((image) => observer.observe(image));
     return observer;
-  },
-
-  createResult(problem) {
-    const link = document.createElement("a");
-    link.className = "result";
-    link.href = problem.link;
-    link.target = "_blank";
-    link.rel = "noreferrer";
-
-    const title = document.createElement("span");
-    title.className = "result-title";
-    title.appendChild(document.createTextNode(problem.title));
-
-    const difficulty = document.createElement("span");
-    difficulty.className = `difficulty ${problem.difficulty}`;
-    difficulty.textContent = problem.difficulty;
-    title.appendChild(difficulty);
-
-    const companies = document.createElement("span");
-    companies.className = "result-companies";
-    companies.textContent = problem.companies.slice(0, 5).map((company) => company.name).join(", ") +
-      (problem.companies.length > 5 ? ` +${problem.companies.length - 5}` : "");
-
-    link.append(title, companies);
-    return link;
   }
 };

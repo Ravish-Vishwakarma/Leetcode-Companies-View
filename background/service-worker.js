@@ -1,39 +1,45 @@
 const COMPANY_DOMAINS = {
-  amazon: "amazon.com",
-  google: "google.com",
-  meta: "meta.com",
-  facebook: "meta.com",
-  microsoft: "microsoft.com",
-  uber: "uber.com",
-  bloomberg: "bloomberg.com",
-  apple: "apple.com",
-  netflix: "netflix.com",
+  accenture: "accenture.com",
   adobe: "adobe.com",
+  amazon: "amazon.com",
+  apple: "apple.com",
+  "aqr capital management": "aqr.com",
+  bloomberg: "bloomberg.com",
+  "booking.com": "booking.com",
   bytedance: "bytedance.com",
-  "goldman sachs": "goldmansachs.com",
-  oracle: "oracle.com",
-  linkedin: "linkedin.com",
-  yahoo: "yahoo.com",
+  "capital one": "capitalone.com",
+  capgemini: "capgemini.com",
+  cognizant: "cognizant.com",
+  doordash: "doordash.com",
+  facebook: "meta.com",
   flipkart: "flipkart.com",
+  google: "google.com",
+  "goldman sachs": "goldmansachs.com",
+  groww: "groww.in",
+  infosys: "infosys.com",
+  "jpmorgan chase": "jpmorganchase.com",
+  linkedin: "linkedin.com",
+  lti: "ltimindtree.com",
+  lucid: "lucidmotors.com",
+  meesho: "meesho.com",
+  meta: "meta.com",
+  microsoft: "microsoft.com",
+  myntra: "myntra.com",
+  netflix: "netflix.com",
+  oracle: "oracle.com",
+  paytm: "paytm.com",
   phonepe: "phonepe.com",
   salesforce: "salesforce.com",
   swiggy: "swiggy.com",
-  zomato: "zomato.com",
-  meesho: "meesho.com",
-  paytm: "paytm.com",
-  groww: "groww.in",
-  myntra: "myntra.com",
-  "jpmorgan chase": "jpmorganchase.com",
   tcs: "tcs.com",
-  infosys: "infosys.com",
-  wipro: "wipro.com",
-  accenture: "accenture.com",
-  cognizant: "cognizant.com",
-  capgemini: "capgemini.com",
+  tiktok: "tiktok.com",
+  uber: "uber.com",
   "walmart labs": "walmart.com",
-  "capital one": "capitalone.com",
-  doordash: "doordash.com",
-  tiktok: "tiktok.com"
+  weride: "weride.ai",
+  wipro: "wipro.com",
+  "works applications": "worksap.com",
+  yahoo: "yahoo.com",
+  zomato: "zomato.com"
 };
 const companyIconCache = new Map();
 const pendingCompanyIcons = new Map();
@@ -78,12 +84,18 @@ function getCompanyIcon(company) {
   url.searchParams.set("sz", "32");
   const request = fetch(url.toString())
     .then((response) => {
+      if (response.status === 404) {
+        return null;
+      }
       if (!response.ok) {
         throw new Error(`Favicon request failed (${response.status}).`);
       }
       return response.blob();
     })
     .then((blob) => {
+      if (blob === null) {
+        return null;
+      }
       if (!blob.type.startsWith("image/") || blob.size > 200000) {
         throw new Error("The favicon service returned an invalid image.");
       }
@@ -106,6 +118,30 @@ function isValidPanelRequest(tabId, slug) {
   return typeof tabId === "number" &&
     typeof slug === "string" &&
     /^[a-z0-9-]+$/.test(slug);
+}
+
+function isLeetCodeProblemTab(tab, slug) {
+  if (typeof tab?.url !== "string") {
+    return false;
+  }
+
+  try {
+    const url = new URL(tab.url);
+    const match = url.pathname.match(/^\/problems\/([a-z0-9-]+)(?:\/|$)/i);
+    return url.protocol === "https:" &&
+      ["leetcode.com", "leetcode.cn"].includes(url.hostname) &&
+      match?.[1].toLowerCase() === slug;
+  } catch {
+    return false;
+  }
+}
+
+async function getValidProblemTab(tabId, slug, senderTab) {
+  const tab = senderTab || await chrome.tabs.get(tabId);
+  if (!isLeetCodeProblemTab(tab, slug)) {
+    throw new Error("The selected tab is not this LeetCode problem.");
+  }
+  return tab;
 }
 
 function respondWithExtensionError(error, sendResponse) {
@@ -163,22 +199,21 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === "CONFIGURE_COMPANY_PANEL") {
-    const tabId = sender.tab?.id;
+    const tabId = sender.tab?.id ?? message.tabId;
     const slug = message.slug;
     if (!isValidPanelRequest(tabId, slug)) {
       sendResponse({ ok: false, error: "Invalid problem or tab." });
       return false;
     }
 
-    chrome.sidePanel.setOptions({
-      tabId,
-      path: getCompanyPanelPath(slug),
-      enabled: true
-    }).then(() => {
-      sendResponse({ ok: true });
-    }).catch((error) => {
-      respondWithExtensionError(error, sendResponse);
-    });
+    getValidProblemTab(tabId, slug, sender.tab)
+      .then(() => chrome.sidePanel.setOptions({
+        tabId,
+        path: getCompanyPanelPath(slug),
+        enabled: true
+      }))
+      .then(() => sendResponse({ ok: true }))
+      .catch((error) => respondWithExtensionError(error, sendResponse));
     return true;
   }
 
@@ -198,7 +233,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
-  const tabId = sender.tab?.id;
+  const tabId = sender.tab?.id ?? message.tabId;
   const slug = message.slug;
   if (!isValidPanelRequest(tabId, slug)) {
     sendResponse({ ok: false, error: "Invalid problem or tab." });

@@ -5,7 +5,7 @@ A Manifest V3 Chrome extension that shows company interview frequency on LeetCod
 ## Features
 
 - Shows the three highest-frequency companies and their frequencies beside each problem title; click **+N more** to see the complete company list in the side panel.
-- The popup is a simple launcher for the Problem Explorer.
+- On a LeetCode problem, the popup can open that problem's company list in the side panel; elsewhere, it launches the Problem Explorer.
 - The explorer opens in its own tab and closes the side panel rather than replacing its view.
 - Filter the explorer by company, difficulty, and topic, or search by problem and company name.
 - Includes difficulty and topics in the local problem index; problem links open directly on LeetCode.
