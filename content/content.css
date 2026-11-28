@@ -1,0 +1,13 @@
+:root {
+  --extension-highlight-color: #fff3cd;
+}
+
+html.chrome-extension-inverted {
+  filter: invert(1) !important;
+}
+
+.chrome-extension-mark {
+  padding: 1px 2px;
+  background: var(--extension-highlight-color);
+  color: inherit;
+}

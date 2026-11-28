@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>How to Use Chrome Extension Boilerplate</title>
+    <link rel="stylesheet" href="guide.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">CHROME EXTENSION BOILERPLATE</p>
+        <h1>How to use this extension</h1>
+        <p>Explore each example from the toolbar popup, right-click menu, Options page, or address bar.</p>
+      </header>
+
+      <section>
+        <h2>Page color inversion</h2>
+        <p>Click <strong>Invert page colors</strong> in the popup or press <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd>. Use it again to restore the page. It inverts page content, including images, and works on regular websites rather than Chrome internal pages.</p>
+        <p>The <strong>Enable page color inversion</strong> checkbox in Options controls whether this feature can run.</p>
+      </section>
+
+      <section>
+        <h2>Highlight selected text</h2>
+        <ol>
+          <li>Select text on a regular webpage.</li>
+          <li>Right-click the selected text.</li>
+          <li>Choose <strong>Highlight selected text</strong>.</li>
+        </ol>
+        <p>Choose the highlight shade with <strong>Highlight color</strong> in Options. This is a context-menu action, not a popup button.</p>
+      </section>
+
+      <section>
+        <h2>Toolbar badge</h2>
+        <p>In Options, enter up to four characters and choose a color, then use the side-by-side <strong>Show badge</strong> and <strong>Hide badge</strong> buttons. Hiding removes the badge from the toolbar while keeping its saved text and color.</p>
+      </section>
+
+      <section>
+        <h2>Save text</h2>
+        <p>Click <strong>Options &amp; saved text</strong> in the popup to open Options. Enter a note and click <strong>Save text</strong>; use <strong>Clear saved text</strong> to remove it. The note is stored locally in this browser and is separate from synced settings.</p>
+      </section>
+
+      <section>
+        <h2>Other popup examples</h2>
+        <ul>
+          <li><strong>Open side panel:</strong> shows the active tab title and URL.</li>
+          <li><strong>Show notification:</strong> displays a desktop notification.</li>
+          <li><strong>Download sample text:</strong> saves a sample text file.</li>
+          <li><strong>Open extension side panel:</strong> right-click a webpage and choose this context-menu item.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Keyboard and address bar</h2>
+        <ul>
+          <li><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>E</kbd> opens the popup.</li>
+          <li><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>H</kbd> toggles page inversion.</li>
+          <li>Type <code>boiler</code> in the address bar, enter a search term, and press Enter to search Google.</li>
+        </ul>
+        <p>If a shortcut conflicts with your browser or another extension, change it at <code>chrome://extensions/shortcuts</code>.</p>
+      </section>
+    </main>
+  </body>
+</html>

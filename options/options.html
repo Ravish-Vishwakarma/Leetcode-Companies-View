@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Extension Options</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <h1>Extension Settings</h1>
+      <label>
+        <input id="enabled" type="checkbox">
+        Enable page color inversion
+      </label>
+      <p class="setting-description">When enabled, the popup button and Alt+Shift+H shortcut invert the current page.</p>
+      <label>
+        Highlight color
+        <input id="highlight-color" type="color" value="#fff3cd">
+      </label>
+      <label>
+        Toolbar badge text (up to 4 characters)
+        <input id="badge-text" type="text" maxlength="4" value="HI">
+      </label>
+      <label>
+        Toolbar badge color
+        <input id="badge-color" type="color" value="#1a73e8">
+      </label>
+      <div class="badge-actions">
+        <button id="show-badge" type="button">Show badge</button>
+        <button id="hide-badge" type="button">Hide badge</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section aria-labelledby="note-heading">
+        <h2 id="note-heading">Saved text</h2>
+        <p>This note is stored locally in this browser with <code>chrome.storage.local</code>.</p>
+        <label for="saved-note">Your note</label>
+        <textarea id="saved-note" maxlength="100000" rows="8"></textarea>
+        <div class="note-actions">
+          <button id="save-note" type="button">Save text</button>
+          <button id="clear-note" type="button">Clear saved text</button>
+        </div>
+        <p id="note-status" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

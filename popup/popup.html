@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My Chrome Extension</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main>
+      <header class="popup-header">
+        <h1>Extension Boilerplate</h1>
+        <span id="tab-count" class="tab-count">…</span>
+      </header>
+      <p id="status" class="status" role="status" aria-live="polite">Ready</p>
+      <button id="invert-button" class="primary-button" type="button">Invert page colors</button>
+      <div class="actions">
+        <button id="panel-button" type="button">Open side panel</button>
+        <button id="notification-button" type="button">Show notification</button>
+        <button id="download-button" type="button">Download sample</button>
+        <button id="saved-text-button" type="button">Options &amp; saved text</button>
+      </div>
+      <button id="guide-button" class="guide-button" type="button">How to use this extension</button>
+      <p class="shortcut-help">Shortcuts: <kbd>Alt+Shift+E</kbd> popup · <kbd>Alt+Shift+H</kbd> invert</p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
