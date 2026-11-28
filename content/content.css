@@ -1,13 +1,50 @@
-:root {
-  --extension-highlight-color: #fff3cd;
-}
-
-html.chrome-extension-inverted {
-  filter: invert(1) !important;
-}
-
-.chrome-extension-mark {
-  padding: 1px 2px;
-  background: var(--extension-highlight-color);
+.lc-company-widget {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  max-width: min(720px, 100%);
+  margin: 8px 0 8px 12px;
+  padding: 6px 9px;
+  border: 1px solid rgba(127, 127, 127, 0.24);
+  border-radius: 12px;
+  background: rgba(127, 127, 127, 0.06);
   color: inherit;
+  font: 500 12px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  vertical-align: middle;
+}
+
+.lc-company-widget-heading {
+  margin-right: 2px;
+  opacity: 0.72;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lc-company-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid rgba(127, 127, 127, 0.2);
+  border-radius: 999px;
+  background: rgba(127, 127, 127, 0.06);
+  white-space: nowrap;
+}
+
+.lc-company-frequency {
+  color: #ffa116;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lc-company-more {
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .lc-company-widget {
+    margin-left: 0;
+  }
 }

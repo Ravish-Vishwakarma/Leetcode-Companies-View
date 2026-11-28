@@ -1,66 +1,68 @@
-const status = document.getElementById("status");
-const invertButton = document.getElementById("invert-button");
-const panelButton = document.getElementById("panel-button");
-const notificationButton = document.getElementById("notification-button");
-const downloadButton = document.getElementById("download-button");
-const savedTextButton = document.getElementById("saved-text-button");
-const guideButton = document.getElementById("guide-button");
-const tabCount = document.getElementById("tab-count");
+const DATA_URL = chrome.runtime.getURL("data/company-problems.json");
+const searchInput = document.getElementById("search");
+const resultsElement = document.getElementById("results");
+const statusElement = document.getElementById("status");
+const problemCountElement = document.getElementById("problem-count");
+let problems = [];
 
-invertButton.addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+function renderResults(query) {
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const matches = problems.filter((problem) => {
+    return problem.title.toLocaleLowerCase().includes(normalizedQuery) ||
+      problem.companies.some((company) => company.name.toLocaleLowerCase().includes(normalizedQuery));
+  }).slice(0, 20);
 
-  if (!tab?.id) {
-    status.textContent = "No active tab found.";
+  resultsElement.replaceChildren();
+  if (matches.length === 0) {
+    const empty = document.createElement("div");
+    empty.className = "empty-results";
+    empty.textContent = "No matching problems found.";
+    resultsElement.appendChild(empty);
     return;
   }
 
-  try {
-    const response = await chrome.tabs.sendMessage(tab.id, {
-      type: "TOGGLE_INVERSION"
-    });
-    status.textContent = response?.enabled
-      ? "Page colors inverted."
-      : "Page colors restored.";
-  } catch {
-    status.textContent = "Open a normal web page and try again.";
+  for (const problem of matches) {
+    const link = document.createElement("a");
+    link.className = "result";
+    link.href = problem.link;
+    link.target = "_blank";
+    link.rel = "noreferrer";
+
+    const title = document.createElement("span");
+    title.className = "result-title";
+    title.appendChild(document.createTextNode(problem.title));
+
+    const difficulty = document.createElement("span");
+    difficulty.className = `difficulty ${problem.difficulty}`;
+    difficulty.textContent = problem.difficulty;
+    title.appendChild(difficulty);
+
+    const companies = document.createElement("span");
+    companies.className = "result-companies";
+    companies.textContent = problem.companies.slice(0, 5).map((company) => company.name).join(", ") +
+      (problem.companies.length > 5 ? ` +${problem.companies.length - 5}` : "");
+
+    link.append(title, companies);
+    resultsElement.appendChild(link);
   }
-});
+}
 
-panelButton.addEventListener("click", async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+searchInput.addEventListener("input", () => renderResults(searchInput.value));
 
-  if (tab?.windowId) {
-    await chrome.sidePanel.open({ windowId: tab.windowId });
-  }
-
-  window.close();
-});
-
-notificationButton.addEventListener("click", async () => {
-  const response = await chrome.runtime.sendMessage({ type: "SHOW_NOTIFICATION" });
-  status.textContent = response?.ok
-    ? "Notification shown."
-    : `Notification failed: ${response?.error || "unknown error"}`;
-});
-
-downloadButton.addEventListener("click", async () => {
-  await chrome.runtime.sendMessage({ type: "DOWNLOAD_SAMPLE" });
-  status.textContent = "Sample download requested.";
-});
-
-savedTextButton.addEventListener("click", () => {
-  chrome.runtime.openOptionsPage();
-});
-
-guideButton.addEventListener("click", async () => {
-  await chrome.tabs.create({
-    url: chrome.runtime.getURL("guide/guide.html")
+fetch(DATA_URL)
+  .then((response) => {
+    if (!response.ok) {
+      throw new Error(`Company data request failed: ${response.status}`);
+    }
+    return response.json();
+  })
+  .then((data) => {
+    problems = Object.values(data);
+    problemCountElement.textContent = `${problems.length.toLocaleString()} problems`;
+    statusElement.textContent = "Search problems or company names.";
+    renderResults("");
+  })
+  .catch((error) => {
+    statusElement.textContent = "Company data could not be loaded.";
+    console.error("LeetCode Company Insights: unable to load company data.", error);
   });
-  window.close();
-});
-
-chrome.tabs.query({}).then((tabs) => {
-  tabCount.textContent = `${tabs.length} tabs`;
-});
-

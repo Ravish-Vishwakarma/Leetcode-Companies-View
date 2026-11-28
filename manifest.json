@@ -1,11 +1,11 @@
 {
   "manifest_version": 3,
-  "name": "Chrome Extension Boilerplate",
-  "description": "A production-oriented Manifest V3 Chrome extension starter.",
+  "name": "LeetCode Company Insights",
+  "description": "See company interview frequency and topics on LeetCode problems.",
   "version": "1.0.0",
   "minimum_chrome_version": "114",
   "action": {
-    "default_title": "My Chrome Extension",
+    "default_title": "LeetCode Company Insights",
     "default_popup": "popup/popup.html",
     "default_icon": {
       "16": "icons/16.png",
@@ -18,54 +18,24 @@
     "48": "icons/48.png",
     "128": "icons/128.png"
   },
-  "permissions": [
-    "storage",
-    "alarms",
-    "activeTab",
-    "scripting",
-    "contextMenus",
-    "sidePanel",
-    "tabs",
-    "notifications",
-    "downloads"
-  ],
-  "host_permissions": [
-    "https://*/*",
-    "http://*/*"
-  ],
-  "background": {
-    "service_worker": "background/service-worker.js",
-    "type": "module"
-  },
   "content_scripts": [
     {
-      "matches": ["https://*/*", "http://*/*"],
+      "matches": [
+        "https://leetcode.com/problems/*",
+        "https://leetcode.cn/problems/*"
+      ],
       "js": ["content/content-script.js"],
       "css": ["content/content.css"],
       "run_at": "document_idle"
     }
   ],
-  "options_page": "options/options.html",
-  "side_panel": {
-    "default_path": "sidepanel/sidepanel.html"
-  },
-  "omnibox": {
-    "keyword": "boiler"
-  },
-  "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Alt+Shift+E",
-        "mac": "Alt+Shift+E"
-      },
-      "description": "Open the extension popup"
-    },
-    "toggle-inversion": {
-      "suggested_key": {
-        "default": "Alt+Shift+H",
-        "mac": "Alt+Shift+H"
-      },
-      "description": "Toggle page color inversion"
+  "web_accessible_resources": [
+    {
+      "resources": ["data/company-problems.json"],
+      "matches": [
+        "https://leetcode.com/*",
+        "https://leetcode.cn/*"
+      ]
     }
-  }
+  ]
 }
