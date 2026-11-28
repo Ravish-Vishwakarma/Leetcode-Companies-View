@@ -1,4 +1,13 @@
-# LeetCode Company Insights
+<p align="center">
+  <img src="icons/icon.png" alt="LeetCode Company Insights extension icon" width="96">
+</p>
+
+<h1 align="center">LeetCode Company View</h1>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Chrome-141%2B-4285F4?logo=googlechrome&logoColor=white" alt="Requires Chrome 141 or newer">
+  <img src="https://img.shields.io/badge/Manifest-V3-34A853" alt="Manifest V3 extension">
+</p>
 
 A Chrome extension that shows company interview data on LeetCode problems.
 
