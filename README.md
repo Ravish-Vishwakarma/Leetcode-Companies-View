@@ -33,6 +33,8 @@ A Chrome extension that shows company interview data on LeetCode problems.
 
 ## Install
 
+[Step by step blog to install the extension](https://ravishvishwa.medium.com/how-to-get-companies-listing-in-leetcode-for-free-196e9c56c292)
+
 Requires **Chrome 141 or newer**.
 
 1. [Download the repository as a ZIP](https://github.com/Ravish-Vishwakarma/Leetcode-Companies-View/archive/refs/heads/main.zip) and extract it, or clone the repository.
